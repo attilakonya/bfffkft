@@ -23,12 +23,9 @@
   img{max-width:100%;display:block}
 
   /* Header */
-  .site-header{position:sticky;top:0;z-index:50;background:#fff;display:flex;justify-content:center;padding:22px 20px;box-shadow:0 2px 24px rgba(0,0,0,.06)}
-  .logo{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink)}
-  .logo svg{width:74px;height:56px;margin-bottom:2px}
-  .logo .wordmark{font-family:var(--serif);font-weight:600;font-size:42px;line-height:.9;letter-spacing:2px;display:flex;align-items:flex-start}
-  .logo .wordmark .kft{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--terracotta);margin-left:3px;margin-top:6px}
-  .logo .tagline{font-family:var(--sans);font-size:8.5px;font-weight:600;letter-spacing:2.5px;margin-top:4px;color:var(--ink)}
+  .site-header{position:sticky;top:0;z-index:50;background:#fff;display:flex;justify-content:center;padding:14px 20px;box-shadow:0 2px 24px rgba(0,0,0,.06)}
+  .logo{display:block;text-decoration:none;line-height:0}
+  .logo img{width:118px;height:auto}
 
   /* Hero */
   .hero{min-height:78vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:80px 24px;
@@ -75,6 +72,10 @@
   .btn{appearance:none;border:0;cursor:pointer;background:var(--terracotta);color:#fff;
     font-family:var(--sans);font-weight:600;font-size:17px;padding:16px 34px;border-radius:50px;transition:filter .15s}
   .btn:hover{filter:brightness(1.06)}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .form-status{margin-top:16px;font-size:15px;min-height:1em}
+  .form-status.ok{color:#2c7a4b}
+  .form-status.err{color:#c0392b}
 
   /* Footer */
   footer{background:var(--ink);color:#cfc9c2;text-align:center;padding:34px 24px;font-size:13px;letter-spacing:.4px}
@@ -91,16 +92,7 @@
 
   <header class="site-header">
     <a class="logo" href="#top" aria-label="BFFF Kft.">
-      <svg viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M74 6 C58 6 46 18 46 34 C46 42 50 47 50 52 C50 56 45 57 45 61 C45 65 50 66 50 70 C50 76 55 80 62 82"
-              stroke="#c6a15b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M74 6 C86 7 96 17 97 31 C98 45 90 55 78 60 C70 63 63 62 58 60"
-              stroke="#c6a15b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M50 52 C54 53 58 53 61 51" stroke="#c6a15b" stroke-width="2" stroke-linecap="round"/>
-        <path d="M52 41 C55 40 58 40 60 41" stroke="#c6a15b" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <span class="wordmark">BFFF<span class="kft">Kft.</span></span>
-      <span class="tagline">ON-TREND &middot; AMBITIOUS &middot; BRAVE</span>
+      <img src="assets/bfff-logo.jpg" alt="BFFF Kft. &mdash; On-trend, Ambitious, Brave" width="120" height="120">
     </a>
   </header>
 
@@ -162,20 +154,27 @@
           </div>
         </div>
 
-        <form action="mailto:bfffkft@gmail.com" method="post" enctype="text/plain">
+        <form id="contactForm" novalidate>
+          <!-- Get a free access key (emailed instantly) at https://web3forms.com
+               for bfffkft@gmail.com, then paste it below to activate the form. -->
+          <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+          <input type="hidden" name="subject" value="New inquiry from bfffkft.com">
+          <input type="hidden" name="from_name" value="BFFF Kft. website">
+          <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
           <div class="field">
             <label for="fname">Your First Name</label>
-            <input id="fname" name="First Name" type="text" placeholder="Enter your first name">
+            <input id="fname" name="first_name" type="text" placeholder="Enter your first name">
           </div>
           <div class="field">
             <label for="email">Your Email Address*</label>
-            <input id="email" name="Email" type="email" required placeholder="Enter your email address">
+            <input id="email" name="email" type="email" required placeholder="Enter your email address">
           </div>
           <div class="field">
             <label for="msg">Your Message*</label>
-            <textarea id="msg" name="Message" required placeholder="Type your message here"></textarea>
+            <textarea id="msg" name="message" required placeholder="Type your message here"></textarea>
           </div>
           <button class="btn" type="submit">Submit Your Inquiry</button>
+          <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -187,6 +186,18 @@
     <div>&copy; <span id="yr"></span> BFFF Kft. &middot; Hungary &middot; ON-TREND &middot; AMBITIOUS &middot; BRAVE</div>
   </footer>
 
-  <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
-</body>
-</html>
+  <script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    (function () {
+      var form = document.getElementById('contactForm');
+      var status = document.getElementById('formStatus');
+      var btn = form.querySelector('button[type=submit]');
+      var key = form.querySelector('input[name=access_key]').value;
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        status.className = 'form-status';
+        status.textContent = '';
+
+        if (!form.email.value.trim() || !form.message.value.trim()) {
